@@ -23,6 +23,7 @@ label{display:block;margin-top:8px}input,textarea,select{width:100%;padding:9px;
 <h2>From (bhejne wala)</h2><div id="F"></div><h2>To (paane wala)</h2><div id="T"></div>
 <h2>Parcel</h2><div class="two"><label>Docket / AWB no.<input id="awb"></label><label>Date<input id="date" type="date"></label></div>
 <div class="two"><label>Weight (kg)<input id="wt" inputmode="decimal"></label><label>Pieces<input id="pc" inputmode="numeric" value="1"></label></div>
+<label><input type="checkbox" id="sp" style="width:auto"> Payment box label par print karein</label>
 <div class="two"><label>Payment<select id="pm"><option>PREPAID</option><option>COD</option><option>TO PAY</option></select></label><label>Amount (₹)<input id="amt" inputmode="numeric"></label></div>
 </section>
 <section id="p"><div id="l"><div><img id="logo" alt="Neelkanth Courier Service"></div>
@@ -44,6 +45,7 @@ $(o+'c').textContent=v(s+'c')+(s=='F'&&v('Fz')?' - '+v('Fz'):'');$(o+'m').textCo
 $('oTz').textContent=v('Tz')?'PIN: '+v('Tz'):'';
 $('o1').textContent='AWB: '+v('awb');$('o2').textContent='Date: '+v('date').split('-').reverse().join('-');
 $('o3').textContent='Weight: '+(v('wt')?v('wt')+' kg':'');$('o4').textContent='Pieces: '+v('pc');
+$('pay').style.display=$('sp').checked?'':'none';
 $('pay').textContent=v('pm')+(v('amt')&&v('pm')!='PREPAID'?' ₹'+v('amt'):'');
 try{localStorage.setItem('from',JSON.stringify(Object.fromEntries(['Fn','Fm','Fa','Fc','Fz','ls'].map(k=>[k,$(k).value]))))}catch(e){}}
 $('f').oninput=r;r();
