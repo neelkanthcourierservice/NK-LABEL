@@ -17,6 +17,9 @@ label{display:block;margin-top:8px}input,textarea,select{width:100%;padding:9px;
 .from{font-size:13px}.from b{display:block;font-size:15px}.a{white-space:pre-line}
 #meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}#pay{grid-column:1/-1;font-size:20px;font-weight:800;text-align:center;border:2px dashed #000;padding:4px}
 @media print{@page{margin:8mm}:root{padding:0}body{background:#fff}#f{display:none}main{padding:0;display:block}#l{width:100mm;max-width:100%;margin:0 auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#w{overflow:hidden}#w #l{width:696px;max-width:none;min-height:432px;margin:0;transform-origin:0 0;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto 1fr auto auto}
+#l>div:first-child,#meta,#l>div:last-child{grid-column:1/-1}#w .to{min-height:0;border-right:2px solid #000}#meta{grid-template-columns:repeat(4,1fr)}#w #logo{max-height:90px}
+@media print{#w{height:auto!important}#w #l{transform:none!important;zoom:.55}}
 </style>
 <main><section id="f"><h1>Delivery label banayein</h1>
 <label>Logo design<select id="ls"></select></label>
@@ -26,11 +29,11 @@ label{display:block;margin-top:8px}input,textarea,select{width:100%;padding:9px;
 <label><input type="checkbox" id="sp" style="width:auto"> Payment box label par print karein</label>
 <div class="two"><label>Payment<select id="pm"><option>PREPAID</option><option>COD</option><option>TO PAY</option></select></label><label>Amount (₹)<input id="amt" inputmode="numeric"></label></div>
 </section>
-<section id="p"><div id="l"><div><img id="logo" alt="Neelkanth Courier Service"></div>
+<section id="p"><div id="w"><div id="l"><div><img id="logo" alt="Neelkanth Courier Service"></div>
 <div class="to">TO:<b id="oTn"></b><div class="a" id="oTa"></div><div id="oTc"></div><div class="pin" id="oTz"></div><div id="oTm"></div></div>
 <div class="from">FROM:<b id="oFn"></b><div class="a" id="oFa"></div><div id="oFc"></div><div id="oFm"></div></div>
 <div id="meta"><span id="o1"></span><span id="o2"></span><span id="o3"></span><span id="o4"></span><span id="pay"></span></div>
-<div>Sasta, safe aur fast delivery ke liye dhanyavaad</div></div><button id="dl" style="display:block;width:100%;max-width:400px;margin:12px auto;padding:14px;font:700 16px system-ui;background:#dc1c29;color:#fff;border:0;border-radius:8px">PDF download karein</button><p id="msg" role="status" style="text-align:center"></p></section></main>
+<div>Sasta, safe aur fast delivery ke liye dhanyavaad</div></div></div><button id="dl" style="display:block;width:100%;max-width:400px;margin:12px auto;padding:14px;font:700 16px system-ui;background:#dc1c29;color:#fff;border:0;border-radius:8px">PDF download karein</button><p id="msg" role="status" style="text-align:center"></p></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -48,12 +51,14 @@ $('o3').textContent='Weight: '+(v('wt')?v('wt')+' kg':'');$('o4').textContent='P
 $('pay').style.display=$('sp').checked?'':'none';
 $('pay').textContent=v('pm')+(v('amt')&&v('pm')!='PREPAID'?' ₹'+v('amt'):'');
 try{localStorage.setItem('from',JSON.stringify(Object.fromEntries(['Fn','Fm','Fa','Fc','Fz','ls'].map(k=>[k,$(k).value]))))}catch(e){}}
+const fit=()=>{const k=Math.min(1,$('w').clientWidth/696);$('l').style.transform=`scale(${k})`;$('w').style.height=$('l').offsetHeight*k+'px'};
+new ResizeObserver(fit).observe($('w'));new ResizeObserver(fit).observe($('l'));
 $('f').oninput=r;r();
 const dlp=window.claude?claude.use('downloads'):Promise.resolve(null);
 $('dl').onclick=async()=>{const m=$('msg');m.textContent='PDF ban rahi hai…';try{
-const c=await html2canvas($('l'),{scale:3,backgroundColor:'#fff'});
-const h=Math.max(150,c.height*92/c.width+8),p=new jspdf.jsPDF({unit:'mm',format:[100,h]});
-p.addImage(c.toDataURL('image/png'),'PNG',4,4,92,c.height*92/c.width,undefined,'FAST');
+const c=await html2canvas($('l'),{scale:3,backgroundColor:'#fff',windowWidth:900,onclone:d=>{d.getElementById('l').style.transform='none';const w=d.getElementById('w');w.style.overflow='visible';w.style.width='696px'}});
+const W=184.15,H=114.3,k=Math.min((W-6)/c.width,(H-6)/c.height),p=new jspdf.jsPDF({orientation:'l',unit:'mm',format:[W,H]});
+p.addImage(c.toDataURL('image/png'),'PNG',(W-c.width*k)/2,(H-c.height*k)/2,c.width*k,c.height*k,undefined,'FAST');
 const name='label-'+($('awb').value.replace(/[^\w-]/g,'')||$('date').value)+'.pdf',d=await dlp;
 if(d)await d.save({filename:name,data:p.output('blob')});else p.save(name);
 m.textContent='PDF tayyar hai.'}catch(e){m.textContent='PDF download nahi hui. Dobara button dabayein.'}};
