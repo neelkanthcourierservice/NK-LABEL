@@ -57,8 +57,8 @@ $('f').oninput=r;r();
 const dlp=window.claude?claude.use('downloads'):Promise.resolve(null);
 $('dl').onclick=async()=>{const m=$('msg');m.textContent='PDF ban rahi hai…';try{
 const c=await html2canvas($('l'),{scale:3,backgroundColor:'#fff',windowWidth:900,onclone:d=>{d.getElementById('l').style.transform='none';const w=d.getElementById('w');w.style.overflow='visible';w.style.width='696px'}});
-const W=184.15,H=114.3,k=Math.min((W-6)/c.width,(H-6)/c.height),p=new jspdf.jsPDF({orientation:'l',unit:'mm',format:[W,H]});
-p.addImage(c.toDataURL('image/png'),'PNG',(W-c.width*k)/2,(H-c.height*k)/2,c.width*k,c.height*k,undefined,'FAST');
+const W=184.15,H=114.3,k=Math.min((W-6)/c.width,(H-6)/c.height),p=new jspdf.jsPDF({unit:'mm',format:'a4'});
+p.addImage(c.toDataURL('image/png'),'PNG',(210-c.width*k)/2,10,c.width*k,c.height*k,undefined,'FAST');
 const name='label-'+($('awb').value.replace(/[^\w-]/g,'')||$('date').value)+'.pdf',d=await dlp;
 if(d)await d.save({filename:name,data:p.output('blob')});else p.save(name);
 m.textContent='PDF tayyar hai.'}catch(e){m.textContent='PDF download nahi hui. Dobara button dabayein.'}};
